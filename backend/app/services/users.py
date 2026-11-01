@@ -4,7 +4,7 @@ from app.models.users import UserCreate, UserRead
 from app.repositories.users import (
     create_user,
     get_user,
-    get_user_by_username,
+    get_user_by_email,
     list_users,
 )
 from app.utils.errors import EmailAlreadyUsed
@@ -38,7 +38,7 @@ class Users:
 
 
 def authenticate_user(email: str, password: str) -> int | None:
-    user_data = get_user_by_username(email)
+    user_data = get_user_by_email(email)
     if user_data is None:
         verify_password(_DUMMY_PASSWORD_HASH, password)
         return None

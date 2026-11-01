@@ -28,7 +28,7 @@ def test_login_rejects_username_field(app):
 def test_authenticate_user_returns_the_id_only(monkeypatch):
     stored = generate_password_hash("correct-password")
     monkeypatch.setattr(
-        "app.services.users.get_user_by_username",
+        "app.services.users.get_user_by_email",
         lambda email: {"id": 4, "password_hash": stored, "email": email},
     )
     assert authenticate_user("ada@example.com", "correct-password") == 4
@@ -41,7 +41,7 @@ def test_missing_user_still_checks_a_password(monkeypatch):
         checked.append(password)
         return False
 
-    monkeypatch.setattr("app.services.users.get_user_by_username", lambda email: None)
+    monkeypatch.setattr("app.services.users.get_user_by_email", lambda email: None)
     monkeypatch.setattr("app.services.users.verify_password", verify)
     assert authenticate_user("missing@example.com", "correct-password") is None
     assert checked == ["correct-password"]
