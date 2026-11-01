@@ -1,5 +1,6 @@
-from flask import request, jsonify
+from flask import jsonify
 from flask_jwt_extended import get_jwt_identity, jwt_required
+from app.utils.errors import error_response, json_object
 from . import api
 from app.models.task import TaskCreate, TaskUpdate
 from app.services.task import Tasks
@@ -12,7 +13,9 @@ def current_user_id() -> int:
 @api.post("/task")
 @jwt_required()
 def create_task():
-    data = request.get_json(force=True, silent=False)
+    data = json_object()
+    if data is None:
+        return error_response("bad_request", "Request body must be JSON", 400)
     payload = TaskCreate(**data)
     task = Tasks.create(payload, user_id=current_user_id())
     return jsonify(task.model_dump()), 201
@@ -28,13 +31,15 @@ def list_tasks():
 @api.patch("/task/<int:task_id>")
 @jwt_required()
 def update_task(task_id: int):
-    data = request.get_json(force=True, silent=False)
+    data = json_object()
+    if data is None:
+        return error_response("bad_request", "Request body must be JSON", 400)
     payload = TaskUpdate(**data)
     try:
         task = Tasks.update_name(task_id, payload.name, current_user_id())
         return jsonify(task.model_dump()), 200
     except ValueError:
-        return jsonify({"error": f"Task id {task_id} not found"}), 404
+        return error_response("not_found", "Task not found", 404)
 
 
 @api.delete("/task/<int:task_id>")
@@ -42,5 +47,5 @@ def update_task(task_id: int):
 def delete_task(task_id: int):
     deleted = Tasks.delete(task_id, current_user_id())
     if not deleted:
-        return jsonify({"error": f"Task id {task_id} not found"}), 404
-    return jsonify({"message": f"Task id {task_id} deleted"}), 200
+        return error_response("not_found", "Task not found", 404)
+    return jsonify({"message": "Task deleted"}), 200

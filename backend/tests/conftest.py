@@ -16,4 +16,5 @@ import app.main as main_module  # noqa: E402
 
 @pytest.fixture
 def app():
+    main_module.app.config["PROPAGATE_EXCEPTIONS"] = False
     return main_module.app

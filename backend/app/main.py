@@ -38,12 +38,12 @@ jwt = JWTManager(app)
 
 @jwt.unauthorized_loader
 def unauthorized_callback(err):
-    return jsonify({"msg": "Missing or invalid token"}), 401
+    return jsonify(error="unauthorized", message="Missing or invalid token"), 401
 
 
 @jwt.invalid_token_loader
 def invalid_token_callback(err):
-    return jsonify({"msg": f"Invalid token: {err}"}), 422
+    return jsonify(error="invalid_token", message="Invalid token"), 422
 
 
 @app.get("/")

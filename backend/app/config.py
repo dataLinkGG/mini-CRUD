@@ -27,6 +27,7 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES: int = 3600
     JWT_HEADER_NAME: str = "Authorization"
     JWT_HEADER_TYPE: str = "Bearer"
+    MAX_CONTENT_LENGTH: int = 1_048_576
 
     @classmethod
     def from_env(cls) -> "Config":

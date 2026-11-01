@@ -1,6 +1,8 @@
 from typing import List
+from psycopg2.errors import UniqueViolation
 from app.models.users import UserCreate, UserRead
 from app.repositories.users import create_user, get_user_by_username, list_users
+from app.utils.errors import EmailAlreadyUsed
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
@@ -8,7 +10,10 @@ class Users:
     @staticmethod
     def create(payload: UserCreate) -> UserRead:
         password_hash = hash_password(payload.password)
-        uid, email, name = create_user(payload.email, payload.name, password_hash)
+        try:
+            uid, email, name = create_user(payload.email, payload.name, password_hash)
+        except UniqueViolation as exc:
+            raise EmailAlreadyUsed from exc
 
         return UserRead(id=uid, email=email, name=name)
 
