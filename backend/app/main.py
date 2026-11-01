@@ -21,7 +21,7 @@ class CustomJSONProvider(DefaultJSONProvider):
 
 
 app = Flask(__name__)
-config = Config()
+config = Config.from_env()
 app.config.from_mapping(config.__dict__)
 app.json = CustomJSONProvider(app)
 
@@ -48,4 +48,4 @@ def invalid_token_callback(err):
 
 @app.get("/")
 def root():
-    return {"service": "flask-no-orm", "env": config.env}
+    return {"service": "flask-no-orm"}
