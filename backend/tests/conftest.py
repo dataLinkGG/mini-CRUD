@@ -1,0 +1,19 @@
+import os
+import tempfile
+
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret")
+os.environ.setdefault("POSTGRES_PASSWORD", "test-password")
+os.environ.setdefault("LOG_DIR", tempfile.mkdtemp(prefix="mini-crud-logs-"))
+
+import app.repositories.database as database
+
+database.init_pool = lambda dsn: None
+
+import pytest
+
+import app.main as main_module  # noqa: E402
+
+
+@pytest.fixture
+def app():
+    return main_module.app
