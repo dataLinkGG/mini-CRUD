@@ -1,13 +1,11 @@
-from flask import jsonify, request
+from flask import jsonify
 
-from app.repositories.users import get_user
 from app.utils.errors import error_response, json_object
 from . import api
-from app.models.users import UserCreate
-from app.services.users import Users
+from app.models.users import LoginRequest, UserCreate
+from app.services.users import Users, authenticate_user
 
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
-from app.services.users import authenticate_user
 
 
 @api.post("/users")
@@ -23,11 +21,10 @@ def create_user():
 @api.get("/me")
 @jwt_required()
 def get_current_user():
-    current_user_id = int(get_jwt_identity())
-    user = get_user(current_user_id)
-    if not user:
+    user = Users.get(int(get_jwt_identity()))
+    if user is None:
         return error_response("not_found", "User not found", 404)
-    return jsonify(user), 200
+    return jsonify(user.model_dump()), 200
 
 
 @api.post("/login")
@@ -36,15 +33,10 @@ def login_user():
     if data is None:
         return error_response("bad_request", "Request body must be JSON", 400)
 
-    username = data.get("username")
-    password = data.get("password")
+    payload = LoginRequest(**data)
+    user_id = authenticate_user(payload.email, payload.password)
+    if user_id is None:
+        return error_response("unauthorized", "Invalid credentials", 401)
 
-    if not username or not password:
-        return error_response("bad_request", "Missing username or password", 400)
-
-    user = authenticate_user(username, password)
-
-    if user:
-        access_token = create_access_token(identity=str(user["id"]))
-        return jsonify(access_token=access_token), 200
-    return error_response("unauthorized", "Invalid credentials", 401)
+    access_token = create_access_token(identity=str(user_id))
+    return jsonify(access_token=access_token), 200

@@ -1,9 +1,16 @@
 from typing import List
 from psycopg2.errors import UniqueViolation
 from app.models.users import UserCreate, UserRead
-from app.repositories.users import create_user, get_user_by_username, list_users
+from app.repositories.users import (
+    create_user,
+    get_user,
+    get_user_by_username,
+    list_users,
+)
 from app.utils.errors import EmailAlreadyUsed
 from werkzeug.security import generate_password_hash, check_password_hash
+
+_DUMMY_PASSWORD_HASH = generate_password_hash("dummy-password")
 
 
 class Users:
@@ -18,19 +25,26 @@ class Users:
         return UserRead(id=uid, email=email, name=name)
 
     @staticmethod
+    def get(user_id: int) -> UserRead | None:
+        row = get_user(user_id)
+        if row is None:
+            return None
+        return UserRead.model_validate(row)
+
+    @staticmethod
     def get_many() -> List[UserRead]:
         rows = list_users()
         return [UserRead.model_validate(row) for row in rows]
 
 
-def authenticate_user(username: str, password: str) -> dict | None:
-    """Finds a user by username and verifies the password."""
-    user_data = get_user_by_username(username)
-
-    if user_data and verify_password(user_data["password_hash"], password):
-        return user_data
-
-    return None
+def authenticate_user(email: str, password: str) -> int | None:
+    user_data = get_user_by_username(email)
+    if user_data is None:
+        verify_password(_DUMMY_PASSWORD_HASH, password)
+        return None
+    if not verify_password(user_data["password_hash"], password):
+        return None
+    return user_data["id"]
 
 
 def hash_password(password: str) -> str:
