@@ -7,3 +7,5 @@ alwaysApply: false
 # Services
 
 Business logic and orchestration between repositories.
+
+Kitchen shopping periods and cook limits are strategies. A new period or nutrient is a new strategy class. `FifoCandidateStrategy` fills the cook list and leaves `recipe` empty for a later strategy.
