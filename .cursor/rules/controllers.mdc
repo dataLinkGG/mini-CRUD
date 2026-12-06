@@ -16,3 +16,18 @@ Define endpoints and HTTP request/response logic.
 - `DELETE /api/task/:id` — delete a task
 
 Singular `/task` on create means one task is created per request. Plural `/tasks` on list matches collection retrieval. These may be unified to fully plural (`/tasks`) once the API stabilizes.
+
+## Kitchen routes
+
+Food stock, cook candidates, and shopping suggestions. A future recipe step can read `GET /api/kitchen/candidates`; that response has no recipe yet.
+
+- `GET /api/kitchen/catalog` — generic nutrition estimates by category
+- `GET /api/kitchen/targets` and `PUT /api/kitchen/targets` — daily protein, carbs, fat, and portion cap
+- `GET /api/kitchen/fridge` and `POST /api/kitchen/fridge` — stock, oldest purchase first
+- `POST /api/kitchen/fridge/:id/consume` — eat some portions and remove the item when it hits zero
+- `POST /api/kitchen/fridge/:id/discard` — throw away without counting it as eaten
+- `GET /api/kitchen/candidates` — ingredients to cook from stock at 80% of shelf life, within the daily cap
+- `GET /api/kitchen/notifications` — expiring at 95% of shelf life, throw away at 100%
+- `GET /api/kitchen/setpoints` — proposed weekly buy quantities from what was eaten
+- `POST /api/kitchen/setpoints/:id/accept` and `POST /api/kitchen/setpoints/:id/reject`
+- `GET /api/kitchen/shopping-lists/weekly` and `GET /api/kitchen/shopping-lists/monthly`

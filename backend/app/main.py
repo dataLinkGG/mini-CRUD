@@ -6,7 +6,12 @@ from app.utils.logger import setup_logging
 from app.utils.errors import register_error_handlers
 from app.repositories.database import init_pool
 from app.controllers import api
-from app.controllers import health, users, task  # noqa: F401 (ensures routes load)
+from app.controllers import (
+    health,
+    users,
+    task,
+    kitchen,
+)  # noqa: F401 (ensures routes load)
 from pydantic import BaseModel
 from datetime import datetime
 
@@ -21,7 +26,7 @@ class CustomJSONProvider(DefaultJSONProvider):
 
 
 app = Flask(__name__)
-config = Config()
+config = Config.from_env()
 app.config.from_mapping(config.__dict__)
 app.json = CustomJSONProvider(app)
 
@@ -38,14 +43,14 @@ jwt = JWTManager(app)
 
 @jwt.unauthorized_loader
 def unauthorized_callback(err):
-    return jsonify({"msg": "Missing or invalid token"}), 401
+    return jsonify(error="unauthorized", message="Missing or invalid token"), 401
 
 
 @jwt.invalid_token_loader
 def invalid_token_callback(err):
-    return jsonify({"msg": f"Invalid token: {err}"}), 422
+    return jsonify(error="invalid_token", message="Invalid token"), 422
 
 
 @app.get("/")
 def root():
-    return {"service": "flask-no-orm", "env": config.env}
+    return {"service": "flask-no-orm"}

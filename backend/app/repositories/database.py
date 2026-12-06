@@ -21,4 +21,7 @@ def get_conn():
 def put_conn(conn):
     if _pool is None:
         raise RuntimeError("DB pool not initialized")
-    _pool.putconn(conn)
+    try:
+        conn.rollback()
+    finally:
+        _pool.putconn(conn)
